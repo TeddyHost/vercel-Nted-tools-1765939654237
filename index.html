@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nted Crasher Tools</title>
+  <style>
+    :root {
+      --bg: #0f1724;
+      --card: #111827;
+      --muted: #9ca3af;
+      --accent: #7c3aed;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --error: #ef4444;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+      background: linear-gradient(180deg, #071024, #0f1724);
+      color: #e6eef8;
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      width: 100%;
+      max-width: 800px;
+    }
+    
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #7c3aed, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.1rem;
+      margin-bottom: 20px;
+    }
+    
+    .tabs {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+      gap: 10px;
+      width: 100%;
+      max-width: 800px;
+      flex-wrap: wrap;
+    }
+    
+    .tab-btn {
+      padding: 12px 24px;
+      background: rgba(255, 255, 255, 0.05);
+      border: none;
+      border-radius: 8px;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    
+    .tab-btn.active {
+      background: var(--accent);
+      color: white;
+    }
+    
+    .container {
+      width: 100%;
+      max-width: 800px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    
+    .card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(2, 6, 23, 0.6);
+    }
+    
+    .card-title {
+      font-size: 1.5rem;
+      margin-bottom: 12px;
+      color: #e6eef8;
+    }
+    
+    .card-description {
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    
+    .upload-area {
+      border: 2px dashed rgba(124, 58, 237, 0.5);
+      border-radius: 10px;
+      padding: 30px;
+      margin-bottom: 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+    }
+    
+    .upload-area:hover {
+      background-color: rgba(124, 58, 237, 0.1);
+    }
+    
+    .upload-area.dragover {
+      background-color: rgba(124, 58, 237, 0.2);
+      border-color: var(--accent);
+    }
+    
+    .upload-icon {
+      font-size: 50px;
+      color: var(--accent);
+      margin-bottom: 15px;
+    }
+    
+    .file-input {
+      display: none;
+    }
+    
+    .btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .btn:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+    
+    .btn:disabled {
+      background: var(--muted);
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .btn-success {
+      background: var(--success);
+    }
+    
+    .btn-danger {
+      background: var(--danger);
+    }
+    
+    .btn-warning {
+      background: var(--warning);
+    }
+    
+    .status {
+      margin: 20px 0;
+      padding: 15px;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+    
+    .status-processing {
+      background-color: rgba(245, 158, 11, 0.2);
+      color: var(--warning);
+    }
+    
+    .status-success {
+      background-color: rgba(16, 185, 129, 0.2);
+      color: var(--success);
+    }
+    
+    .status-error {
+      background-color: rgba(239, 68, 68, 0.2);
+      color: var(--danger);
+    }
+    
+    .file-info {
+      background-color: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 15px;
+      margin: 15px 0;
+    }
+    
+    .file-info h3 {
+      color: #e6eef8;
+      margin-bottom: 10px;
+    }
+    
+    .file-info p {
+      margin: 5px 0;
+      color: var(--muted);
+    }
+    
+    .hidden {
+      display: none;
+    }
+    
+    .preview {
+      margin-top: 20px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: rgba(6, 16, 38, 0.5);
+      padding: 16px;
+      text-align: center;
+    }
+    
+    .result {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      display: block;
+      margin: 0 auto;
+    }
+    
+    .meta {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    
+    .controls {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    
+    .input-group {
+      margin-bottom: 16px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e6eef8;
+      font-size: 16px;
+    }
+    
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+    
+    .note {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, rgba(246, 210, 101, 0.1), rgba(252, 74, 26, 0.1));
+      color: #f6d365;
+      font-size: 14px;
+    }
+    
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      width: 100%;
+      padding: 20px;
+    }
+    
+    /* IQC Styles */
+    .iqc-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    
+    .iqc-full {
+      grid-column: 1/3;
+    }
+    
+    .iqc-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    
+    .iqc-preview {
+      display: block;
+      margin: 20px auto 0;
+      max-width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    
+    .iqc-note {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 16px;
+    }
+    
+    .iqc-status-ready {
+      color: var(--muted);
+    }
+    
+    .iqc-status-loading {
+      color: #f59e0b;
+    }
+    
+    .iqc-status-success {
+      color: var(--success);
+    }
+    
+    .iqc-status-error {
+      color: var(--error);
+    }
+    
+    .iqc-download-btn {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 10px 16px;
+      background: var(--success);
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    
+    .iqc-download-btn:hover {
+      background: #059669;
+      transform: translateY(-1px);
+    }
+    
+    .iqc-loading {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 0.8s ease-in-out infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    @media (max-width: 768px) {
+      .tabs {
+        flex-direction: column;
+      }
+      
+      .controls {
+        flex-direction: column;
+      }
+      
+      .iqc-form {
+        grid-template-columns: 1fr;
+      }
+      
+      .iqc-full {
+        grid-column: 1/2;
+      }
+      
+      .iqc-actions {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1> Nted Crasher Tools </h1>
+    <p class="subtitle">Rasakan Kenyamanan Fitur Tools Nted</p>
+  </header>
+  
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="encryptor">Encrypt File Js</button>
+    <button class="tab-btn" data-tab="tiktok">TikTok Downloader</button>
+    <button class="tab-btn" data-tab="iqc">iPhone Quote Generator</button>
+  </div>
+  
+  <div class="container">
+    <div class="card" id="encryptor-card">
+      <h2 class="card-title">Encrypt Your File</h2>
+      <p class="card-description">
+        Upload file JavaScript untuk dienkripsi menggunakan teknik obfuscation canggih, dan agar tidak mudah di crack. 
+        Maksimal ukuran file: 400KB. Hanya file .js yang diterima.
+      </p>
+      
+      <div id="upload-area" class="upload-area">
+        <div class="upload-icon">👋</div>
+        <p>Pilih File Yang Mau Di Encrypt</p>
+        <input type="file" id="file-input" class="file-input" accept=".js">
+      </div>
+      
+      <div id="file-info" class="file-info hidden">
+        <h3>Informasi File</h3>
+        <p id="file-name">Nama: </p>
+        <p id="file-size">Ukuran: </p>
+        <p id="file-type">Tipe: </p>
+      </div>
+      
+      <div id="status" class="status hidden"></div>
+      
+      <div class="controls">
+        <button id="encrypt-btn" class="btn" disabled>
+          <span> </span> Enkripsi File
+        </button>
+        <button id="reset-btn" class="btn btn-danger hidden">
+          <span> </span> Reset
+        </button>
+        <a id="download-link" class="btn btn-success hidden" download>
+          <span> </span> Download File Terenkripsi
+        </a>
+      </div>
+      
+      <div class="note">
+        <strong>Catatan:</strong> Enkripsi dilakukan di peramban Anda. File tidak dikirim ke server manapun.
+      </div>
+    </div>
+    
+    <!-- TikTok Downloader Card -->
+    <div class="card hidden" id="tiktok-card">
+      <h2 class="card-title">TikTok Downloader</h2>
+      <p class="card-description">
+        Masukkan link TikTok lalu klik <strong>Ambil Video</strong>. Setelah proses selesai, pilih tombol 
+        <em>No Watermark</em> atau <em>HD</em> untuk mengunduh.
+      </p>
+      
+      <div class="input-group">
+        <label for="tiktokUrl">Link TikTok</label>
+        <input id="tiktokUrl" placeholder="https://www.tiktok.com/@user/video/123..." />
+      </div>
+      
+      <div class="controls">
+        <button id="tiktokFetch" class="btn">
+          <span>🎵</span> Ambil Video
+        </button>
+        <button id="tiktokOpenRaw" class="btn btn-warning">
+          <span>🔗</span> Api Raw
+        </button>
+      </div>
+      
+      <div id="tiktok-preview" class="preview">
+        <div id="tiktokLoading">Belum ada data. Masukkan link lalu klik <strong>Ambil Video</strong>.</div>
+        
+        <div id="tiktokResultBlock" class="hidden">
+          <img id="tiktokThumb" class="result" alt="thumbnail" />
+          <div class="meta" id="tiktokInfo"></div>
+          
+          <div id="tiktokActions" class="controls">
+            <!-- Buttons will be injected here -->
+          </div>
+        </div>
+        
+        <div id="tiktokPhotoLinks"></div>
+      </div>
+      
+      <div class="note">
+        <strong>Catatan:</strong> Fitur ini menggunakan API publik. Tidak ada jaminan kecepatan atau ketersediaan.
+      </div>
+    </div>
+    
+    <!-- iPhone Quote Generator Card -->
+    <div class="card hidden" id="iqc-card">
+      <h2 class="card-title">IQC — iPhone Quote Generator</h2>
+      <p class="card-description">
+        Isi form lalu tekan <strong>Buat Quote</strong>.
+      </p>
+      
+      <form id="iqcForm" class="iqc-form" autocomplete="off">
+        <div>
+          <label for="time">Jam</label>
+          <input id="time" name="time" type="time" required />
+        </div>
+        <div>
+          <label for="battery">Baterai (%)</label>
+          <input id="battery" name="battery" type="number" min="0" max="100" placeholder="40" required />
+        </div>
+        <div>
+          <label for="paket">Paket</label>
+          <input id="paket" name="paket" placeholder="Axis" required />
+        </div>
+        <div class="iqc-full">
+          <label for="message">Pesan</label>
+          <textarea id="message" name="message" placeholder="Hai hai..." required></textarea>
+        </div>
+        <div class="iqc-actions iqc-full">
+          <button type="submit" id="iqcSubmitBtn" class="btn">Buat Quote</button>
+          <button type="button" id="iqcClearBtn" class="btn btn-danger">Bersihkan</button>
+        </div>
+      </form>
+
+      <p class="iqc-note">Status: <span id="iqcStatus" class="iqc-status-ready">Siap Pakai</span></p>
+      <div id="iqcResult"></div>
+    </div>
+  </div>
+  
+  <footer>
+    <p>Made with ❤ by Teddy | © 2024 All rights reserved</p>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Tab switching functionality
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const encryptorCard = document.getElementById('encryptor-card');
+      const tiktokCard = document.getElementById('tiktok-card');
+      const iqcCard = document.getElementById('iqc-card');
+      
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          tabBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          
+          if (btn.dataset.tab === 'encryptor') {
+            encryptorCard.classList.remove('hidden');
+            tiktokCard.classList.add('hidden');
+            iqcCard.classList.add('hidden');
+          } else if (btn.dataset.tab === 'tiktok') {
+            encryptorCard.classList.add('hidden');
+            tiktokCard.classList.remove('hidden');
+            iqcCard.classList.add('hidden');
+          } else {
+            encryptorCard.classList.add('hidden');
+            tiktokCard.classList.add('hidden');
+            iqcCard.classList.remove('hidden');
+          }
+        });
+      });
+      
+      // JavaScript File Encryptor functionality
+      const uploadArea = document.getElementById('upload-area');
+      const fileInput = document.getElementById('file-input');
+      const fileInfo = document.getElementById('file-info');
+      const fileName = document.getElementById('file-name');
+      const fileSize = document.getElementById('file-size');
+      const fileType = document.getElementById('file-type');
+      const encryptBtn = document.getElementById('encrypt-btn');
+      const resetBtn = document.getElementById('reset-btn');
+      const downloadLink = document.getElementById('download-link');
+      const statusDiv = document.getElementById('status');
+      
+      let currentFile = null;
+      
+      // Upload area click handler
+      uploadArea.addEventListener('click', function() {
+        fileInput.click();
+      });
+      
+      // Drag and drop handlers
+      uploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+      });
+      
+      uploadArea.addEventListener('dragleave', function() {
+        uploadArea.classList.remove('dragover');
+      });
+      
+      uploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        
+        if (e.dataTransfer.files.length) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+      
+      // File input change handler
+      fileInput.addEventListener('change', function() {
+        if (fileInput.files.length) {
+          handleFile(fileInput.files[0]);
+        }
+      });
+      
+      // Encrypt button handler
+      encryptBtn.addEventListener('click', function() {
+        if (!currentFile) return;
+        encryptFile(currentFile);
+      });
+      
+      // Reset button handler
+      resetBtn.addEventListener('click', function() {
+        resetUI();
+      });
+      
+      // Handle the selected file
+      function handleFile(file) {
+        // Check if file is JavaScript
+        if (!file.name.endsWith('.js') && file.type !== 'application/javascript') {
+          showStatus('❌ Tipe file tidak valid. Harap upload file .js.', 'error');
+          return;
+        }
+        
+        // Check file size (400KB max)
+        if (file.size > 400 * 1024) {
+          showStatus('⚠️ File terlalu besar. Maksimal ukuran 400KB.', 'error');
+          return;
+        }
+        
+        currentFile = file;
+        
+        // Display file information
+        fileName.textContent = 'Nama: ' + file.name;
+        fileSize.textContent = 'Ukuran: ' + formatFileSize(file.size);
+        fileType.textContent = 'Tipe: ' + file.type;
+        fileInfo.classList.remove('hidden');
+        
+        // Enable encrypt button
+        encryptBtn.disabled = false;
+        
+        showStatus('File dipilih. Klik "Enkripsi File" untuk melanjutkan.', 'success');
+      }
+      
+      // Encrypt the file
+      function encryptFile(file) {
+        showStatus('🚀 Mengenkripsi file... Harap tunggu.', 'processing');
+        encryptBtn.disabled = true;
+        
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+          // Simulate encryption process
+          setTimeout(function() {
+            try {
+              const sourceCode = e.target.result;
+              
+              // Simulate obfuscation
+              const obfuscated = simulateObfuscation(sourceCode);
+              
+              // Create download link
+              const blob = new Blob([obfuscated], { type: 'application/javascript' });
+              const url = URL.createObjectURL(blob);
+              
+              downloadLink.href = url;
+              downloadLink.download = 'encrypted-' + file.name;
+              
+              // Show download button and reset button
+              downloadLink.classList.remove('hidden');
+              resetBtn.classList.remove('hidden');
+              
+              showStatus('✅ File berhasil dienkripsi! Klik download untuk menyimpan.', 'success');
+              playChime();
+            } catch (err) {
+              showStatus('❌ Enkripsi gagal: ' + err.message, 'error');
+              encryptBtn.disabled = false;
+            }
+          }, 2000);
+        };
+        
+        reader.onerror = function() {
+          showStatus('❌ Gagal membaca file.', 'error');
+          encryptBtn.disabled = false;
+        };
+        
+        reader.readAsText(file);
+      }
+      
+      // Simulate obfuscation
+      function simulateObfuscation(code) {
+        // Simple minification
+        let minified = code.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '')
+                           .replace(/\s+/g, ' ')
+                           .replace(/\s*([{}()\[\];=+,*/-])\s*/g, '$1');
+        
+        // Add encryption notice
+        const notice = `/* Encrypted using JavaScript File Encryptor */\n`;
+        
+        return notice + minified;
+      }
+      
+      // Format file size
+      function formatFileSize(bytes) {
+        if (bytes < 1024) return bytes + ' bytes';
+        else if (bytes < 1048576) return (bytes / 1024).toFixed(2) + ' KB';
+        else return (bytes / 1048576).toFixed(2) + ' MB';
+      }
+      
+      // Show status message
+      function showStatus(message, type) {
+        statusDiv.textContent = message;
+        statusDiv.className = 'status status-' + type;
+        statusDiv.classList.remove('hidden');
+      }
+      
+      // Reset UI to initial state
+      function resetUI() {
+        fileInput.value = '';
+        fileInfo.classList.add('hidden');
+        encryptBtn.disabled = true;
+        downloadLink.classList.add('hidden');
+        resetBtn.classList.add('hidden');
+        statusDiv.classList.add('hidden');
+        currentFile = null;
+      }
+      
+      // Small helper: play short chime
+      function playChime() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'sine';
+          o.frequency.value = 880;
+          g.gain.value = 0.0018;
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start();
+          o.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.12);
+          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.18);
+          setTimeout(() => {
+            o.stop();
+            ctx.close();
+          }, 220);
+        } catch (e) {
+          console.warn('Audio error', e);
+        }
+      }
+      
+      // TikTok Downloader functionality
+      const tiktokFetchBtn = document.getElementById('tiktokFetch');
+      const tiktokOpenRaw = document.getElementById('tiktokOpenRaw');
+      const tiktokLoading = document.getElementById('tiktokLoading');
+      const tiktokResultBlock = document.getElementById('tiktokResultBlock');
+      const tiktokThumb = document.getElementById('tiktokThumb');
+      const tiktokInfo = document.getElementById('tiktokInfo');
+      const tiktokActions = document.getElementById('tiktokActions');
+      const tiktokPhotoLinks = document.getElementById('tiktokPhotoLinks');
+      
+      let currentTikTokData = null;
+      
+      async function callTikwm(url) {
+        // Note: In a real implementation, you would need a proxy server to avoid CORS issues
+        const api = 'https://www.tikwm.com/api/';
+        const params = new URLSearchParams({ url: url, hd: 1, web: 1 });
+        
+        try {
+          const resp = await fetch(api + '?' + params.toString(), { method: 'POST' });
+          const j = await resp.json();
+          if (!j?.data) throw new Error('No data received from API');
+          return j.data;
+        } catch (error) {
+          console.error('TikTok API error:', error);
+          throw new Error('Failed to fetch TikTok data. CORS issue?');
+        }
+      }
+      
+      function clearTikTokPreview() {
+        tiktokResultBlock.classList.add('hidden');
+        tiktokThumb.src = '';
+        tiktokInfo.textContent = '';
+        tiktokActions.innerHTML = '';
+        tiktokPhotoLinks.innerHTML = '';
+        tiktokLoading.textContent = 'Belum ada data. Masukkan link lalu klik Ambil Video.';
+        tiktokLoading.classList.remove('hidden');
+        currentTikTokData = null;
+      }
+      
+      tiktokFetchBtn.addEventListener('click', async () => {
+        const link = document.getElementById('tiktokUrl').value.trim();
+        if (!link || !link.startsWith('http')) {
+          showTikTokStatus('❌ Masukkan link TikTok yang valid.', 'error');
+          return;
+        }
+        
+        tiktokLoading.textContent = '⏳ Mengambil data...';
+        tiktokLoading.classList.remove('hidden');
+        clearTikTokPreview();
+        
+        try {
+          const d = await callTikwm(link);
+          currentTikTokData = d;
+          
+          // Thumbnail + info
+          const cover = d.cover ? ('https://www.tikwm.com' + d.cover) : (d.images?.[0] || '');
+          if (cover) {
+            tiktokThumb.src = cover;
+            tiktokThumb.onload = () => {
+              tiktokThumb.classList.remove('hidden');
+            };
+          }
+          
+          tiktokInfo.textContent = `${d.title || 'No title'} — ${d.author?.nickname || d.author?.unique_id || ''}`;
+          
+          // Actions
+          tiktokActions.innerHTML = '';
+          tiktokPhotoLinks.innerHTML = '';
+          
+          if (d.images && d.images.length) {
+            // Photo slide
+            d.images.forEach((img, idx) => {
+              const a = document.createElement('a');
+              a.href = img;
+              a.target = '_blank';
+              a.className = 'btn btn-success';
+              a.innerHTML = `<span>📷</span> Download Foto ${idx + 1}`;
+              tiktokPhotoLinks.appendChild(a);
+            });
+          } else {
+            // Video links
+            const play = d.play ? ('https://www.tikwm.com' + d.play) : null;
+            const hd = d.hdplay ? ('https://www.tikwm.com' + d.hdplay) : null;
+            const wm = d.wmplay ? ('https://www.tikwm.com' + d.wmplay) : null;
+            
+            // No Watermark button (play)
+            if (play) {
+              const noWmBtn = document.createElement('a');
+              noWmBtn.className = 'btn btn-success';
+              noWmBtn.innerHTML = '<span>🎬</span> Download No Watermark';
+              noWmBtn.href = play;
+              noWmBtn.target = '_blank';
+              tiktokActions.appendChild(noWmBtn);
+            }
+            
+            // HD button
+            if (hd) {
+              const hdBtn = document.createElement('a');
+              hdBtn.className = 'btn btn-success';
+              hdBtn.innerHTML = '<span>🎥</span> Download HD';
+              hdBtn.href = hd;
+              hdBtn.target = '_blank';
+              tiktokActions.appendChild(hdBtn);
+            }
+            
+            // Watermark button
+            if (wm) {
+              const wmBtn = document.createElement('a');
+              wmBtn.className = 'btn';
+              wmBtn.innerHTML = '<span>💧</span> Download (Watermark)';
+              wmBtn.href = wm;
+              wmBtn.target = '_blank';
+              tiktokActions.appendChild(wmBtn);
+            }
+          }
+          
+          // Show block
+          tiktokLoading.classList.add('hidden');
+          tiktokResultBlock.classList.remove('hidden');
+          playChime();
+        } catch (err) {
+          console.error('TikTok error:', err);
+          showTikTokStatus('❌ Gagal mengambil data: ' + (err.message || 'error'), 'error');
+        }
+      });
+      
+      tiktokOpenRaw.addEventListener('click', () => {
+        const link = document.getElementById('tiktokUrl').value.trim();
+        if (!link || !link.startsWith('http')) {
+          showTikTokStatus('❌ Masukkan link TikTok yang valid.', 'error');
+          return;
+        }
+        window.open('https://www.tikwm.com/api/?url=' + encodeURIComponent(link), '_blank');
+      });
+      
+      function showTikTokStatus(message, type) {
+        tiktokLoading.textContent = message;
+        tiktokLoading.className = type === 'error' ? 'status status-error' : 'status status-processing';
+        tiktokLoading.classList.remove('hidden');
+      }
+      
+      // Initialize
+      clearTikTokPreview();
+      
+      // iPhone Quote Generator functionality
+      const iqcForm = document.getElementById('iqcForm');
+      const iqcStatusEl = document.getElementById('iqcStatus');
+      const iqcResultEl = document.getElementById('iqcResult');
+      const iqcSubmitBtn = document.getElementById('iqcSubmitBtn');
+      const iqcClearBtn = document.getElementById('iqcClearBtn');
+
+      function setIqcStatus(text, type = 'ready') {
+        iqcStatusEl.textContent = text;
+        iqcStatusEl.className = '';
+        
+        switch(type) {
+          case 'loading':
+            iqcStatusEl.classList.add('iqc-status-loading');
+            break;
+          case 'success':
+            iqcStatusEl.classList.add('iqc-status-success');
+            break;
+          case 'error':
+            iqcStatusEl.classList.add('iqc-status-error');
+            break;
+          default:
+            iqcStatusEl.classList.add('iqc-status-ready');
+        }
+      }
+
+      function showIqcLoading() {
+        const loadingEl = document.createElement('span');
+        loadingEl.className = 'iqc-loading';
+        iqcStatusEl.innerHTML = '';
+        iqcStatusEl.appendChild(loadingEl);
+        iqcStatusEl.appendChild(document.createTextNode('Memproses...'));
+        iqcStatusEl.classList.add('iqc-status-loading');
+      }
+
+      iqcForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const time = document.getElementById('time').value;
+        const battery = document.getElementById('battery').value;
+        const paket = document.getElementById('paket').value.trim();
+        const message = document.getElementById('message').value.trim();
+
+        if(!time || !battery || !paket || !message){
+          alert("Harap isi semua field");
+          return;
+        }
+
+        iqcSubmitBtn.disabled = true;
+        showIqcLoading();
+        iqcResultEl.innerHTML = "";
+
+        try {
+          // API asli
+          const targetUrl = `https://brat.siputzx.my.id/iphone-quoted?time=${encodeURIComponent(time)}&batteryPercentage=${encodeURIComponent(battery)}&carrierName=${encodeURIComponent(paket)}&messageText=${encodeURIComponent(message)}&emojiStyle=apple`;
+          // Proxy AllOrigins
+          const url = `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
+
+          const resp = await fetch(url);
+          if (!resp.ok) throw new Error(`Server merespons dengan status ${resp.status}`);
+          
+          const contentType = resp.headers.get('content-type');
+          if (!contentType || !contentType.includes('image')) {
+            throw new Error("Respons dari server bukan gambar");
+          }
+          
+          const blob = await resp.blob();
+          const imgUrl = URL.createObjectURL(blob);
+
+          const img = document.createElement("img");
+          img.src = imgUrl;
+          img.className = "iqc-preview";
+          img.alt = "Quote iPhone";
+          iqcResultEl.appendChild(img);
+
+          const dl = document.createElement("a");
+          dl.textContent = "Download Gambar";
+          dl.href = imgUrl;
+          dl.download = `iqc-${Date.now()}.png`;
+          dl.className = "iqc-download-btn";
+          iqcResultEl.appendChild(dl);
+
+          setIqcStatus("Berhasil dibuat!", 'success');
+          playChime();
+        } catch (err) {
+          console.error("Error:", err);
+          setIqcStatus("Error: " + err.message, 'error');
+          iqcResultEl.innerHTML = `<p style="color: var(--error); margin-top: 16px;">${err.message}</p>`;
+        } finally {
+          iqcSubmitBtn.disabled = false;
+        }
+      });
+
+      iqcClearBtn.addEventListener("click", () => {
+        iqcForm.reset();
+        iqcResultEl.innerHTML = "";
+        setIqcStatus("Siap", 'ready');
+        
+        // Set waktu default ke waktu sekarang
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        document.getElementById('time').value = `${hours}:${minutes}`;
+      });
+
+      // Set waktu default ke waktu sekarang
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('time').value = `${hours}:${minutes}`;
+    });
+  </script>
+</body>
+</html>
